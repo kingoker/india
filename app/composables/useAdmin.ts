@@ -13,7 +13,8 @@ function makeClient() {
   if (!pub.supabaseUrl || !pub.supabaseKey) {
     throw new Error('Supabase не настроен: задайте SUPABASE_URL и SUPABASE_KEY в .env')
   }
-  return createClient(pub.supabaseUrl as string, pub.supabaseKey as string, {
+  // Через свой домен (server/routes/supa): браузер не может ходить на http-адрес Supabase с https-сайта
+  return createClient(`${window.location.origin}/supa`, pub.supabaseKey as string, {
     db: { schema: pub.supabaseSchema as string },
     auth: { persistSession: true, storageKey: 'yagya-admin-auth' }
   })

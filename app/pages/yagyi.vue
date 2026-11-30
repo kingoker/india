@@ -367,6 +367,7 @@ function scrollToId(id: string) {
         <button class="yg-btn yg-btn-fire" @click="openQuiz()">
           <AppIcon name="spark" />Пройти опрос
         </button>
+        <PayNote kind="yagya" />
       </div>
     </section>
   </div>

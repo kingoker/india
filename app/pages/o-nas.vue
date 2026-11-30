@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const config = useRuntimeConfig()
+const site = useSiteSettings()
 const { openQuiz } = useQuiz()
 
 useSeoMeta({
@@ -407,11 +407,11 @@ onBeforeUnmount(() => cleanups.forEach(fn => fn()))
         </button>
 
         <div class="contacts ab-contacts" data-ab>
-          <a :href="config.public.telegramContact" target="_blank" rel="noopener">
+          <a :href="site.telegramContact" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13 1.8 11.5c-1-.3-1-.9.2-1.4L20.7 3c.8-.3 1.5.2 1.2 1.3Z" /></svg>
             Telegram-канал</a>
           <span class="contact-insta">
-            <a :href="config.public.instagramUrl" target="_blank" rel="noopener">
+            <a :href="site.instagramUrl" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
               Instagram</a>
             <MetaNote />

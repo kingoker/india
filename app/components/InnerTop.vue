@@ -4,7 +4,7 @@
  * overlay — поверх тёмного hero (прозрачная, не липнет); по умолчанию — липкая светлая.
  */
 withDefaults(defineProps<{ overlay?: boolean }>(), { overlay: false })
-const config = useRuntimeConfig()
+const site = useSiteSettings()
 </script>
 
 <template>
@@ -16,7 +16,7 @@ const config = useRuntimeConfig()
       </NuxtLink>
       <a
         class="tg-link"
-        :href="config.public.telegramContact"
+        :href="site.telegramContact"
         target="_blank"
         rel="noopener"
         aria-label="Написать в Telegram"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Tour } from '~/composables/useCatalog'
 
-const { TURY, TOUR_FILTERS, TOUR_STATUS, plural } = useCatalog()
+const { TURY, TOUR_FILTERS, TOUR_STATUS, TOUR_SELF_BOOKED, plural } = useCatalog()
 const { openQuiz, openSignup } = useQuiz()
 const route = useRoute()
 const router = useRouter()
@@ -186,6 +186,9 @@ function toCatalog() {
           <p data-reveal>
             Храмы, практика, новые впечатления или спокойный отдых — выберите, за чем хотите поехать.
           </p>
+          <p class="yg-cat-note" data-reveal>
+            {{ TOUR_SELF_BOOKED }}
+          </p>
         </div>
 
         <div class="yg-bar">
@@ -248,6 +251,7 @@ function toCatalog() {
         <button class="yg-btn yg-btn-fire" @click="openQuiz()">
           <AppIcon name="spark" />Пройти опрос
         </button>
+        <PayNote kind="tour" />
       </div>
     </section>
 

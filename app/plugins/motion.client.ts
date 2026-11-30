@@ -9,7 +9,8 @@ import Lenis from 'lenis'
  */
 export default defineNuxtPlugin((nuxtApp) => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduce) return
+  // В админке инерционный скролл мешает модалкам и длинным формам
+  if (reduce || useRoute().path.startsWith('/admin')) return
 
   // --- Lenis smooth scroll ---
   const lenis = new Lenis({ duration: 1.05, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) })

@@ -4191,3 +4191,32 @@ section { padding: 76px 0 0; }
   font-size: 13.5px;
   color: rgba(253, 246, 230, .74);
 }
+
+/* ---------- Оплата по ссылке ЮKassa (PayNote) ---------- */
+.pay-note { margin: 26px auto 0; max-width: 46ch; text-align: center; }
+.pay-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 217, 142, .45);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: #FBF3DE;
+  background: rgba(255, 244, 214, .06);
+  transition: background .25s ease, border-color .25s ease;
+}
+.pay-link svg { width: 17px; height: 17px; transition: transform .25s ease; }
+.pay-link:hover { background: rgba(255, 244, 214, .16); border-color: var(--gold-bright); }
+.pay-link:hover svg { transform: translateX(3px); }
+.yg-final .pay-note p.pay-hint,
+.pay-hint { margin: 12px auto 0; font-size: 13px; line-height: 1.5; color: rgba(253, 246, 230, .7); }
+.pay-hint a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pay-note[data-tone="light"] .pay-link { color: #2A1A10; border-color: rgba(42, 26, 16, .35); background: rgba(255, 255, 255, .18); }
+.pay-note[data-tone="light"] .pay-link:hover { background: rgba(255, 255, 255, .38); border-color: #2A1A10; }
+.cta-band .pay-note p.pay-hint,
+.pay-note[data-tone="light"] .pay-hint { color: #6A481C; }
+.yg-cat-head .yg-cat-note { margin-top: 10px; font-size: 14px; color: var(--ink-faint); }

@@ -48,17 +48,32 @@ export default defineNuxtConfig({
       instagramUrl: process.env.INSTAGRAM_URL || 'https://www.instagram.com/ll_tuo_sole/',
       metrikaId: process.env.YANDEX_METRIKA_ID || '',
       // Реквизиты оператора персональных данных (подвал и юридические страницы)
+      // Данные ИП публичные (ЕГРИП), поэтому заданы значениями по умолчанию; .env их переопределяет.
+      // Адрес — только регион: улицу, дом и квартиру ИП на сайте не публикуем.
       operator: {
-        name: process.env.OPERATOR_NAME || '',
-        inn: process.env.OPERATOR_INN || '',
+        name: process.env.OPERATOR_NAME || 'ИП Карпенкова Татьяна Сергеевна',
+        inn: process.env.OPERATOR_INN || '246313222187',
         ogrnLabel: process.env.OPERATOR_OGRN_LABEL || 'ОГРНИП',
-        ogrn: process.env.OPERATOR_OGRN || '',
-        address: process.env.OPERATOR_ADDRESS || '',
+        ogrn: process.env.OPERATOR_OGRN || '326246800009943',
+        address: process.env.OPERATOR_ADDRESS || 'Красноярский край',
         email: process.env.OPERATOR_EMAIL || '',
         // true — только если базы данных реально стоят на территории РФ
         dbInRu: process.env.OPERATOR_DB_IN_RU === 'true'
+      },
+      // Платёжные ссылки ЮKassa без фиксированной суммы: клиент вводит сумму, согласованную
+      // с экспертом. Своя ссылка на каждый тип услуги; пустая → кнопка «Оплатить» не показывается.
+      // Основное место — админка (Настройки, yagya.settings); .env — запасной вариант.
+      payLinks: {
+        yagya: process.env.PAY_LINK_YAGYA || '',
+        consult: process.env.PAY_LINK_CONSULT || '',
+        tour: process.env.PAY_LINK_TOUR || ''
       }
     }
+  },
+
+  // Админка рендерится только в браузере (сессия Supabase в localStorage) и закрыта от поисковиков
+  routeRules: {
+    '/admin/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
   },
 
   compatibilityDate: '2026-06-30',

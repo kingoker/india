@@ -3,7 +3,7 @@
  * Подвал: документы по 152-ФЗ, реквизиты оператора, контакты и оговорка об услугах.
  * Реквизиты оформлены как выходные данные книги — название, точки-выноска, значение.
  */
-const config = useRuntimeConfig()
+const site = useSiteSettings()
 const op = useOperator()
 const docs = getLegalDocs()
 const year = new Date().getFullYear()
@@ -30,9 +30,9 @@ const requisites = [
           </NuxtLink>
           <p>Ведическая астрология, ягьи и поездки в Индию — с двумя наставниками.</p>
           <ul class="foot-links">
-            <li><a :href="config.public.telegramContact" target="_blank" rel="noopener">Telegram</a></li>
+            <li><a :href="site.telegramContact" target="_blank" rel="noopener">Telegram</a></li>
             <li class="foot-insta">
-              <a :href="config.public.instagramUrl" target="_blank" rel="noopener">Instagram</a>
+              <a :href="site.instagramUrl" target="_blank" rel="noopener">Instagram</a>
               <MetaNote />
             </li>
             <li><a :href="`mailto:${op.email}`">{{ op.email }}</a></li>

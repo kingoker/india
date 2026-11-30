@@ -1,5 +1,8 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const route = useRoute()
+// Админка — отдельный интерфейс без шапки, подвала и модалок витрины
+const isAdmin = computed(() => route.path.startsWith('/admin'))
 
 const title = 'Взгляд сверху — ведическая астрология и Индия'
 const description = 'Читаем вашу карту и ведём по ней — от разбора до огненных ягий и поездки в места силы Индии.'
@@ -18,7 +21,6 @@ useSeoMeta({
 
 // canonical и og:url — только когда задан SITE_URL
 if (config.public.siteUrl) {
-  const route = useRoute()
   useHead({ link: [{ rel: 'canonical', href: computed(() => config.public.siteUrl + route.path) }] })
   useSeoMeta({ ogUrl: computed(() => config.public.siteUrl + route.path) })
 }
@@ -35,7 +37,8 @@ if (config.public.metrikaId) {
 </script>
 
 <template>
-  <div>
+  <NuxtPage v-if="isAdmin" />
+  <div v-else>
     <a href="#main" class="sr-only focus:not-sr-only">К содержимому</a>
     <main id="main">
       <NuxtPage />

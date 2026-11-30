@@ -55,7 +55,7 @@ const trustItems = computed(() => REVIEWS.flatMap((r, i): TrustItem[] => {
   return photo ? [{ r }, { photo }] : [{ r }]
 }))
 const { FAQ } = useFaq()
-const config = useRuntimeConfig()
+const site = useSiteSettings()
 
 useSeoMeta({
   title: 'Взгляд сверху — ведическая астрология и Индия',
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
         </nav>
         <a
           class="tg-link"
-          :href="config.public.telegramContact"
+          :href="site.telegramContact"
           target="_blank"
           rel="noopener"
           aria-label="Написать в Telegram"
@@ -554,7 +554,7 @@ onBeforeUnmount(() => {
             <p class="lead">
               Коротко о том, с чего начинается работа. Не нашли свой вопрос — напишите, ответим лично.
             </p>
-            <a class="seeall" :href="config.public.telegramContact" target="_blank" rel="noopener">
+            <a class="seeall" :href="site.telegramContact" target="_blank" rel="noopener">
               <AppIcon name="telegram" />Задать вопрос в Telegram
             </a>
           </div>
@@ -588,6 +588,7 @@ onBeforeUnmount(() => {
         <button class="btn-primary" data-reveal @click="openQuiz()">
           <AppIcon name="spark" />Записаться на разбор
         </button>
+        <PayNote kind="consult" tone="light" />
       </div>
     </main>
   </div>

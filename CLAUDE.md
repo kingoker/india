@@ -36,12 +36,21 @@ npm run typecheck  # vue-tsc / nuxt typecheck
 
 ## Архитектура
 
-### Контент: заглушки сейчас, Supabase потом
-Данные витрины (ягьи, туры, фильтры) захардкожены в composables и отдаются как статика:
-`useCatalog.ts`, `useReviews.ts`, `useQuiz.ts`. Форма данных (интерфейсы `Yagya`, `Tour`,
-`Filter`) намеренно совпадает с будущей схемой БД — при переходе на Supabase меняется только
-источник, не потребители. Старого `useSupabase`/`useContent` composable нет; клиент к БД
-создаётся напрямую через `@supabase/supabase-js` в серверных эндпоинтах.
+### Контент: Supabase + запасные данные
+Типы и встроенные данные витрины (ягьи, практики, туры, отзывы, фильтры) — в `shared/catalog.ts`
+(общий для app и server, импорт `#shared/catalog`); там же функции `*FromRow`/`*ToRow`
+(строка БД ↔ форма сайта). `server/api/content.get.ts` читает каталог и `yagya.settings` из
+Supabase, плагин `app/plugins/content.ts` кладёт результат в `useState('site-content')` при SSR.
+`useCatalog()` отдаёт данные из БД, а для пустого раздела — встроенные; `useSiteSettings()` —
+ссылки оплаты и контакты (БД, иначе `.env`). Новые потребители данных — только через эти composables.
+
+### Админка `/admin`
+`app/pages/admin.vue` (оболочка, `UApp`, middleware `admin`) + `app/pages/admin/*`,
+компоненты `app/components/admin/*`. Только клиентский рендер (`routeRules`), шапка/подвал
+витрины и Lenis на `/admin` отключены. Браузерный клиент Supabase под сессией эксперта
+(`useAdminDb`/`useAdminAuth` в `useAdmin.ts`, CRUD — `useAdminTable`); service_role в браузер
+не попадает, права — RLS `yagya.is_admin()` (миграция `0004_admin.sql`). Картинки — Storage-бакет
+`yagya-media`. В админке не используй голые `h1`/`section`: на них глобальные стили `main.css`.
 
 ### Приём заявок и отзывов (сервер)
 `server/api/lead.post.ts` и `server/api/review.post.ts` — единственная «живая» бизнес-логика:
@@ -73,7 +82,8 @@ npm run typecheck  # vue-tsc / nuxt typecheck
 проекта — только в схеме `yagya` (не `public`): в миграциях `yagya.<table>`, в клиенте
 `db: { schema: SUPABASE_SCHEMA }`. Схему нужно добавить в `PGRST_DB_SCHEMAS` и перезапустить `rest`.
 `supabase/migrations/` (`0001_init.sql` — services/yagyas/tours/tour_days/courses/articles/
-reviews/leads + RLS; `0002_reviews_moderation.sql`). Миграции применяются вручную к Supabase
+reviews/leads + RLS; `0002_reviews_moderation.sql`; `0003_consent.sql`; `0004_admin.sql` — админы,
+настройки, колонки каталога, RLS для редакторов, Storage). Миграции применяются вручную к Supabase
 на VPS (SQL Editor в Studio или `psql`) — автоматического деплоя схемы нет.
 
 ### Анимация

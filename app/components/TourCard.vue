@@ -77,7 +77,7 @@ onMounted(() => {
 
       <div class="tr-tour-foot">
         <div class="tr-tour-price">
-          <small>стоимость</small>
+          <small>программа и сопровождение</small>
           <b>{{ tour.pr }}</b>
         </div>
         <div class="tr-tour-acts">

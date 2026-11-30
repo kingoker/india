@@ -8,7 +8,7 @@ import type { Tour } from '~/composables/useCatalog'
 const props = defineProps<{ tour: Tour | null }>()
 const emit = defineEmits<{ close: [], select: [] }>()
 
-const { TOUR_STATUS } = useCatalog()
+const { TOUR_STATUS, TOUR_SELF_BOOKED } = useCatalog()
 // Держим последний тур, чтобы содержимое не пропадало во время анимации закрытия
 const shown = ref<Tour | null>(props.tour)
 watch(() => props.tour, (t) => {
@@ -104,9 +104,10 @@ watch(() => props.tour?.id, (id) => {
 
       <div class="tsh-foot">
         <div class="tr-tour-price">
-          <small>стоимость</small>
+          <small>программа и сопровождение</small>
           <b>{{ shown.pr }}</b>
           <span v-if="shown.prNote" class="tsh-prnote">{{ shown.prNote }}</span>
+          <span class="tsh-prnote">{{ TOUR_SELF_BOOKED }}</span>
         </div>
         <button class="yg-btn yg-btn-fire tr-book" @click="emit('select')">
           {{ status.cta }}<AppIcon name="arrow" :sw="2" />

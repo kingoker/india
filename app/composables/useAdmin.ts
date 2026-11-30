@@ -13,8 +13,10 @@ function makeClient() {
   if (!pub.supabaseUrl || !pub.supabaseKey) {
     throw new Error('Supabase не настроен: задайте SUPABASE_URL и SUPABASE_KEY в .env')
   }
-  // Через свой домен (server/routes/supa): браузер не может ходить на http-адрес Supabase с https-сайта
-  return createClient(`${window.location.origin}/supa`, pub.supabaseKey as string, {
+  const direct = String(pub.supabaseUrl).startsWith('https://')
+  // https-адрес Supabase — напрямую; http-адрес браузер с https-сайта не пустит,
+  // тогда идём через свой домен (server/routes/supa)
+  return createClient(direct ? pub.supabaseUrl as string : `${window.location.origin}/supa`, pub.supabaseKey as string, {
     db: { schema: pub.supabaseSchema as string },
     auth: { persistSession: true, storageKey: 'yagya-admin-auth' }
   })

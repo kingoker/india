@@ -4,7 +4,7 @@
  * Режим записи (signup): сразу форма на выбранную практику или ягью, без вопросов.
  */
 const {
-  open, step, intent, dur, name, contact, consent, submitting, submitted, errorMsg, signup,
+  open, step, intent, dur, name, contact, consent, submitting, submitted, errorMsg, signup, payIntent,
   INTENTS, DURATIONS, intentTitle, resultYagyas, canNext,
   openSignup, close, next, back, submit
 } = useQuiz()
@@ -18,6 +18,16 @@ const SIGNUP_TEXT = {
   waitlist: { label: 'Сообщим о наборе', agree: 'сообщит, когда откроется набор', done: 'Вы в списке ожидания' }
 }
 const signupText = computed(() => SIGNUP_TEXT[signup.value?.kind || 'practice'])
+
+// Оплата: тип ссылки по записи; выбор «обсудить / оплатить сразу» — только если ссылка задана
+const payLinks = useSiteSettings().payLinks
+const payKind = computed(() => payKindOf(signup.value))
+const canPay = computed(() => !!payKind.value && !!payLinks[payKind.value])
+const price = computed(() => priceHint(signup.value?.price))
+const PAY_OPTS = [
+  { v: 'discuss' as const, t: 'Сначала обсудить', h: 'Эксперт напишет, согласует дату и сумму и пришлёт ссылку на оплату' },
+  { v: 'now' as const, t: 'Оплатить сразу', h: 'После заявки откроем оплату онлайн, сумму вы вводите сами' }
+]
 
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape' && open.value) close()
@@ -61,6 +71,12 @@ watch(open, (v) => {
               <div class="rdesc">
                 Оставьте имя и контакт. Эксперт напишет вам, ответит на вопросы и {{ signupText.agree }}.
               </div>
+              <div v-if="price" class="rprice">
+                Стоимость: <b>{{ price }}</b>
+              </div>
+              <div v-else-if="signup.kind === 'tour'" class="rprice">
+                Вы оплачиваете разработку маршрута и сопровождение. Билеты и отели оплачиваются отдельно.
+              </div>
             </div>
             <div class="qfield" style="margin-top:16px">
               <label for="s-name">Как к вам обращаться</label>
@@ -70,6 +86,14 @@ watch(open, (v) => {
               <label for="s-contact">Контакт для связи</label>
               <input id="s-contact" v-model="contact" type="text" placeholder="Telegram или телефон">
             </div>
+            <fieldset v-if="canPay" class="paychoice">
+              <legend>Как удобнее с оплатой?</legend>
+              <label v-for="o in PAY_OPTS" :key="o.v" class="opt" :class="{ sel: payIntent === o.v }">
+                <input v-model="payIntent" class="sr-only" type="radio" name="pay-intent" :value="o.v">
+                <span class="rd" />
+                <span class="paychoice-txt"><b>{{ o.t }}</b><span>{{ o.h }}</span></span>
+              </label>
+            </fieldset>
             <ConsentField id="s-consent" v-model="consent" />
             <p v-if="errorMsg" class="qhint" style="color:var(--vermilion)">
               {{ errorMsg }}
@@ -83,6 +107,30 @@ watch(open, (v) => {
               {{ submitting ? 'Отправляем…' : 'Отправить заявку' }}
             </button>
           </template>
+
+          <div v-else-if="payKind" class="qok qok-pay">
+            <div class="qtitle">
+              Заявка отправлена
+            </div>
+            <p>{{ signupText.done }}: {{ signup.name }}.</p>
+            <PayStep
+              :kind="payKind"
+              :service="signup.name"
+              :price="price"
+              :intent="canPay ? payIntent : 'discuss'"
+            />
+            <button v-if="payIntent === 'now' && canPay" class="qok-later" @click="close">
+              Оплачу позже, жду сообщения эксперта
+            </button>
+            <button
+              v-else
+              class="btn-primary"
+              style="width:100%;margin-top:18px;background:var(--saffron);color:#FBF7EC"
+              @click="close"
+            >
+              Хорошо, жду сообщения
+            </button>
+          </div>
 
           <div v-else class="qok">
             <div class="qtitle">
@@ -202,17 +250,18 @@ watch(open, (v) => {
             </button>
           </template>
 
-          <div v-else class="qok">
+          <div v-else class="qok qok-pay">
             <div class="qtitle">
               Заявка принята 🙏
             </div>
             <p>Мы свяжемся с вами в ближайшее время и подберём дату разбора.</p>
+            <PayStep kind="consult" service="Разбор карты" intent="discuss" />
             <button
               class="btn-primary"
               style="width:100%;margin-top:18px;background:var(--saffron);color:#FBF7EC"
               @click="close"
             >
-              Хорошо
+              Хорошо, жду сообщения
             </button>
           </div>
         </div>

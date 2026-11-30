@@ -30,7 +30,7 @@ const list = computed(() => filter.value === 'all' ? rows.value : rows.value.fil
 
 const TYPE: Record<string, string> = {
   consultation: 'Консультация', practice: 'Практика', yagya: 'Ягья', tour: 'Тур',
-  waitlist: 'Лист ожидания', course: 'Курс', general: 'Вопрос'
+  waitlist: 'Лист ожидания', course: 'Курс', general: 'Вопрос', payment: 'Оплата'
 }
 const date = (s: string) => new Date(s).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })
 const contactHref = (c: string) => c.startsWith('@')

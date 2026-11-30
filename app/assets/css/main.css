@@ -4219,4 +4219,131 @@ section { padding: 76px 0 0; }
 .pay-note[data-tone="light"] .pay-link:hover { background: rgba(255, 255, 255, .38); border-color: #2A1A10; }
 .cta-band .pay-note p.pay-hint,
 .pay-note[data-tone="light"] .pay-hint { color: #6A481C; }
+/* Три шага оплаты над кнопкой: последовательность, поэтому с номерами */
+.pay-steps {
+  list-style: none;
+  counter-reset: paystep;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: max-content;
+  max-width: 100%;
+  text-align: left;
+  margin: 0 auto 16px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(253, 246, 230, .82);
+}
+.pay-steps li { counter-increment: paystep; display: inline-flex; align-items: center; gap: 7px; }
+.pay-steps li::before {
+  content: counter(paystep);
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pay-note[data-tone="light"] .pay-steps { color: #5A3C16; }
+
+/* ---------- После заявки: «Что дальше» и оплата (PayStep) ---------- */
+.rprice { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--gold-line); font-size: 13.5px; color: var(--ink-soft); line-height: 1.4; }
+.rprice b { color: var(--ink); font-weight: 600; }
+.paychoice { border: 0; margin: 4px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.paychoice legend { font-size: 12.5px; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; padding: 0; }
+.paychoice .opt { cursor: pointer; align-items: flex-start; }
+.paychoice .opt .rd { margin-top: 2px; }
+.paychoice .opt:has(input:focus-visible) { outline: 2px solid var(--saffron); outline-offset: 2px; }
+.paychoice-txt { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.paychoice-txt b { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+.paychoice-txt span { font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); }
+
+.qok-pay { padding-top: 14px; }
+.qok-pay > p { margin: 0; }
+.pstep { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; text-align: left; }
+.pstep-now .pstep-pay { order: -1; }
+
+/* Нить шагов: бусины на золотой нити, пройденный шаг закрашен */
+.pstep-path { list-style: none; margin: 0; padding: 0 4px; }
+.pstep-path li { position: relative; padding: 0 0 14px 30px; }
+.pstep-path li:last-child { padding-bottom: 0; }
+.pstep-path li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.6px solid var(--gold-line);
+  background: var(--paper);
+  z-index: 1;
+}
+.pstep-path li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 17px;
+  bottom: -3px;
+  width: 1.6px;
+  margin-left: -.8px;
+  background: var(--gold-line);
+}
+.pstep-path li.is-done::before { background: var(--marigold); border-color: var(--marigold); }
+.pstep-path li.is-done::after { background: var(--marigold); }
+.pstep-path li.is-next::before { border-color: var(--saffron); box-shadow: 0 0 0 4px var(--saffron-soft); }
+.pstep-path b { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.15; color: var(--ink); }
+.pstep-path span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+.pstep-path li:not(.is-done):not(.is-next) b { color: var(--ink-soft); }
+
+.pstep-pay { border: 1px solid var(--gold-line); border-radius: 18px; background: var(--paper-2); padding: 16px 16px 14px; }
+.pstep-now .pstep-pay { border-color: var(--saffron); box-shadow: 0 0 0 3px var(--saffron-soft); }
+.pstep .pstep-pay-title { margin: 0 0 10px; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.pstep-facts { margin: 0 0 10px; display: grid; gap: 6px; }
+.pstep-facts div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.4; }
+.pstep-facts dt { color: var(--ink-faint); }
+.pstep-facts dd { margin: 0; color: var(--ink); }
+.pstep .pstep-note { margin: 0 0 10px; font-size: 12.5px; line-height: 1.4; color: var(--saffron-deep); }
+.pstep-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-2);
+  font: 500 15px/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.pstep-btn:hover { background: var(--saffron-deep); }
+.pstep-btn:focus-visible { outline: 2px solid var(--saffron); outline-offset: 3px; }
+.pstep-btn:disabled { opacity: .6; cursor: default; }
+.pstep-btn svg { width: 17px; height: 17px; }
+.pstep .pstep-small { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.pstep-small a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.qok-later {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  font: 500 14px/1.3 var(--font-body);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.qok-later:hover { color: var(--ink); }
+.pstep-again { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: var(--saffron-deep); text-decoration: underline; text-underline-offset: 3px; }
+.pstep .pstep-done .pstep-pay-title { margin: 0; }
+
 .yg-cat-head .yg-cat-note { margin-top: 10px; font-size: 14px; color: var(--ink-faint); }

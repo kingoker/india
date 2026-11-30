@@ -9,7 +9,23 @@ export interface Intent { id: ThemeKey, title: string, hint: string }
 export interface Duration { v: string, label: string }
 export interface ResultYagya { n: string, d: string }
 /** Прямая запись на конкретную услугу — без вопросов опросника; waitlist — следующая группа тура */
-export interface Signup { kind: 'practice' | 'yagya' | 'tour' | 'waitlist', name: string }
+export interface Signup { kind: 'practice' | 'yagya' | 'tour' | 'waitlist', name: string, price?: string }
+/** Как человек хочет оплатить: сначала обсудить с экспертом или сразу по ссылке */
+export type PayIntent = 'discuss' | 'now'
+/** Тип платёжной ссылки ЮKassa (Настройки в админке) */
+export type PayKind = 'yagya' | 'consult' | 'tour'
+
+/** Какая ссылка оплаты подходит записи; лист ожидания не оплачивается */
+export function payKindOf(s: Signup | null): PayKind | null {
+  if (!s) return 'consult'
+  if (s.kind === 'waitlist') return null
+  return s.kind === 'practice' ? 'consult' : s.kind
+}
+
+/** Цена годится как ориентир суммы, только если в ней есть число («от 4 500 ₽», не «по запросу») */
+export function priceHint(price?: string): string {
+  return price && /\d/.test(price) ? price : ''
+}
 
 const INTENTS: Intent[] = [
   { id: 'health', title: 'Здоровье и силы', hint: 'Восстановление' },
@@ -47,6 +63,7 @@ export function useQuiz() {
   const submitted = useState('quiz-submitted', () => false)
   const errorMsg = useState<string | null>('quiz-error', () => null)
   const signup = useState<Signup | null>('quiz-signup', () => null)
+  const payIntent = useState<PayIntent>('quiz-pay-intent', () => 'discuss')
 
   const intentTitle = computed(() => INTENTS.find(i => i.id === intent.value)?.title || '—')
   const durationLabel = computed(() => DURATIONS.find(d => d.v === dur.value)?.label || '')
@@ -64,6 +81,7 @@ export function useQuiz() {
     submitted.value = false
     errorMsg.value = null
     signup.value = null
+    payIntent.value = 'discuss'
   }
 
   function openQuiz(preset?: ThemeKey) {
@@ -73,10 +91,10 @@ export function useQuiz() {
   }
 
   /** Открыть сразу форму записи на выбранную практику/ягью; из опросника — с сохранением введённого */
-  function openSignup(kind: Signup['kind'], serviceName: string) {
+  function openSignup(kind: Signup['kind'], serviceName: string, price?: string) {
     if (!open.value) reset()
     errorMsg.value = null
-    signup.value = { kind, name: serviceName }
+    signup.value = { kind, name: serviceName, price }
     open.value = true
   }
 
@@ -107,6 +125,10 @@ export function useQuiz() {
       const s = signup.value
       // Запрос из опросника (если человек его прошёл) приложим и к прямой записи
       const quizNote = intent.value ? `Запрос: ${intentTitle.value}. Срок: ${durationLabel.value || '—'}.` : ''
+      // Выбор способа оплаты эксперту видно сразу; без ссылки оплаты выбора нет
+      const payNote = payKindOf(s)
+        ? (payIntent.value === 'now' ? 'Оплата: хочет оплатить сразу по ссылке.' : 'Оплата: сначала обсудить.')
+        : ''
       await $fetch('/api/lead', {
         method: 'POST',
         body: {
@@ -118,7 +140,7 @@ export function useQuiz() {
           consent: true,
           consentVersion: LEGAL_VERSION,
           intention: intent.value ? intentTitle.value : undefined,
-          message: s ? `Запись: ${s.name}. ${quizNote}`.trim() : quizNote
+          message: [s ? `Запись: ${s.name}.` : '', quizNote, payNote].filter(Boolean).join(' ')
         }
       })
       submitted.value = true
@@ -127,6 +149,28 @@ export function useQuiz() {
     } finally {
       submitting.value = false
     }
+  }
+
+  /**
+   * «Я оплатил(а)»: ЮKassa-ссылка без суммы не знает, за что платёж, —
+   * сообщаем организаторам, кто, за что и сколько, чтобы найти платёж в кабинете.
+   */
+  async function reportPaid(amount: string) {
+    const s = signup.value
+    const service = s ? s.name : 'Разбор карты (опросник)'
+    await $fetch('/api/lead', {
+      method: 'POST',
+      body: {
+        type: 'payment',
+        subject: service,
+        service,
+        name: name.value.trim(),
+        contact: contact.value.trim(),
+        consent: true,
+        consentVersion: LEGAL_VERSION,
+        message: `Сообщил(а) об оплате по ссылке ЮKassa. Сумма: ${amount.trim() || 'не указана'}.`
+      }
+    })
   }
 
   return {
@@ -141,6 +185,7 @@ export function useQuiz() {
     submitted,
     errorMsg,
     signup,
+    payIntent,
     INTENTS,
     DURATIONS,
     intentTitle,
@@ -153,6 +198,7 @@ export function useQuiz() {
     reset,
     next,
     back,
-    submit
+    submit,
+    reportPaid
   }
 }

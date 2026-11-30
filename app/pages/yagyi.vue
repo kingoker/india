@@ -246,7 +246,7 @@ function scrollToId(id: string) {
                 <dd>{{ p.pr }}</dd>
               </div>
             </dl>
-            <button type="button" class="pg-row-btn" @click="openSignup('practice', p.n)">
+            <button type="button" class="pg-row-btn" @click="openSignup('practice', p.n, p.pr)">
               Записаться<span class="sr-only">: {{ p.n }}</span>
             </button>
           </li>
@@ -347,7 +347,7 @@ function scrollToId(id: string) {
             :purpose="y.p"
             :date="y.d"
             :price="y.pr"
-            @select="openSignup('yagya', y.n)"
+            @select="openSignup('yagya', y.n, y.pr)"
           />
         </TransitionGroup>
         <div v-else class="yg-empty">

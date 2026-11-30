@@ -22,11 +22,18 @@ const LABEL: Record<typeof props.kind, string> = {
 
 <template>
   <div v-if="href" class="pay-note" :data-tone="tone">
+    <ol class="pay-steps" aria-label="Как проходит оплата">
+      <li>Оставляете заявку</li>
+      <li>Эксперт согласует с вами {{ kind === 'tour' ? 'программу' : 'дату' }} и сумму</li>
+      <li>Оплачиваете онлайн, вводя эту сумму</li>
+    </ol>
     <a class="pay-link" :href="href" target="_blank" rel="noopener">
       {{ LABEL[kind] }}<AppIcon name="arrow" :sw="2" />
     </a>
     <p class="pay-hint">
-      Уже согласовали стоимость с экспертом? Оплатите онлайн через ЮKassa — сумму вы вводите сами.
+      Уже знаете сумму? Оплатите сразу через ЮKassa.<template v-if="kind === 'tour'">
+        Оплачиваются разработка маршрута и сопровождение, билеты и отели отдельно.
+      </template>
       Оплачивая, вы принимаете
       <NuxtLink to="/docs/terms">
         условия

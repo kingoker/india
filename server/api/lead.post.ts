@@ -34,6 +34,7 @@ const TYPE_LABELS: Record<string, string> = {
   tour: 'Бронь тура',
   course: 'Запись на курс',
   waitlist: 'Лист ожидания',
+  payment: 'Сообщение об оплате',
   general: 'Заявка'
 }
 
@@ -104,7 +105,7 @@ export default defineEventHandler(async (event) => {
     const chatIds = (config.public.telegramChatIds as string[]) || []
     if (token && chatIds.length) {
       const lines = [
-        `<b>Новая заявка · ${esc(typeLabel)}</b>`,
+        type === 'payment' ? '<b>💳 Клиент сообщил об оплате</b>' : `<b>Новая заявка · ${esc(typeLabel)}</b>`,
         body.service ? `Услуга: ${esc(body.service)}` : '',
         body.subject ? `Тема: ${esc(body.subject)}` : '',
         `Имя: ${esc(name)}`,

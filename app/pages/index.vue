@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
                   </p>
                   <ul class="ap-list">
                     <li v-for="p in practices" :key="p.n">
-                      <button type="button" class="ap-row" @click="openSignup('practice', p.n)">
+                      <button type="button" class="ap-row" @click="openSignup('practice', p.n, p.pr)">
                         <span class="ap-main">
                           <span class="ap-name">{{ p.n }}</span>
                           <span class="ap-for">{{ p.p }}</span>
@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
                   </p>
                   <ul class="ap-list">
                     <li v-for="r in rituals" :key="r.n">
-                      <button type="button" class="ap-row" @click="openSignup('yagya', r.n)">
+                      <button type="button" class="ap-row" @click="openSignup('yagya', r.n, r.pr)">
                         <span class="ap-main">
                           <span class="ap-name">{{ r.n }}</span>
                           <span class="ap-for">{{ r.p }}</span>
